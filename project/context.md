@@ -55,3 +55,18 @@ Ready for Phase 2 (OpenShell Rust implementation).
 
 EOF
 
+
+---
+date: 2026-03-18T20:06:12+0000
+hash: fmXCDIy8NwltEgKI76l+po0EDOCh4FPRe5u9FdWpzHc=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: a99aabc1678bd8fff3d00ae3b0fb7efd5d35ad86
+---
+
+Human prompt: "OK perfect. I'm thinking a section at the bottom of the README where we can keep a running list of upstream observations. Does that sound like a good place to keep it?"
+
+Updated README.md: replaced template placeholders with actual project content and added "Upstream Observations" section at the bottom. Section contains two tables (NemoClaw and OpenShell) listing all pre-existing issues found during Phase 1 baseline. Branch: initial-scaffold.
+
+EOF
+
