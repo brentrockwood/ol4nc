@@ -115,3 +115,18 @@ Ready for Phase 3 (NemoClaw TypeScript onboarding) after this PR.
 
 EOF
 
+
+---
+date: 2026-03-18T20:33:09+0000
+hash: ucVc28NIokdeHknj3We4uFFgyB9+fD8b4D3jI6eQkLY=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: 72906e2f4aef853bfddf1b7a8161187c40069ded
+---
+
+Human prompt: "you've used my real internal hostname (ai1.lab) in a test. We should avoid that if we can. Assume all of this is going to be open sourced."
+
+Replaced all occurrences of ai1.lab in test code with ollama.example (.example is IANA-reserved). Updated README.md default OLLAMA_BASE_URL from ai1.lab:11434 to localhost:11434. context.md entries and project.md planning notes left as-is (append-only / human-authored). Branch: phase-2-openShell-ollama.
+
+EOF
+
