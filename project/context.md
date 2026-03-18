@@ -13,3 +13,45 @@ Project created via doa script. Stack: rust. GitHub: github.com/brentrockwood/ol
 
 EOF
 
+
+---
+date: 2026-03-18T20:01:04+0000
+hash: Exddd8d2ovjJRnAaGpEfOtzPfr4iHXs48jeEmIK1ErE=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: ccb7ec56d84d9c6c369420f7c9a647647d5af9b0
+---
+
+Human prompt: "yes" (approving cargo build after confirming we are working off brentrockwood forks, not NVIDIA upstream).
+
+Phase 1 baseline complete. Branch: initial-scaffold.
+
+Environment setup:
+- Node v22.22.1 available via nvm (already in .zshrc)
+- Added OLLAMA_BASE_URL="http://ai1.lab:11434" to ~/.zshrc
+- gh authenticated as brentrockwood; both repos cloned into ./src/
+- Both remotes verified: origin → brentrockwood forks (push target), upstream → NVIDIA (read-only)
+
+OpenShell (Rust) baseline:
+- cargo build: PASS (4 pre-existing warnings in upstream code: 2x unsafe block, 1x private_interfaces, 1x unused_variables)
+- cargo test --lib --jobs 2: 293 PASS, 1 pre-existing FAIL (drop_privileges_succeeds_for_current_user — container lacks required Linux capabilities; environment issue, not code issue). Full binary cargo test OOM-kills the linker; --lib is the practical workaround for this container.
+- cargo clippy -- -D warnings: 10 pre-existing errors in openshell-core (7x doc_markdown "OpenShell" should be backtick-quoted, 1x collapsible_if, 1x option_if_let_else, 1x let_else). All upstream, none introduced by us.
+- cargo fmt --check: CLEAN
+
+NemoClaw (TypeScript) baseline:
+- npm install (nemoclaw): PASS, 0 vulnerabilities
+- npm install (nemoclaw-blueprint/root): PASS, 5 pre-existing vulnerabilities in upstream deps (4 high, 1 critical)
+- npm test (nemoclaw): 22 PASS
+- npx eslint .: 4 pre-existing errors (2x require-await in fetch.ts, 1x no-confusing-void-expression in logs.ts, 1x tsconfig project service issue in status.test.ts)
+- npx prettier --check .: 45 files with pre-existing style issues (upstream code not formatted)
+
+Open Question #1 resolved (find_provider_api_key with empty credential_key_names):
+- The function iterates preferred_key_names first, then falls through to ALL credentials in provider.credentials.
+- With credential_key_names: &[] AND an empty credentials map, it returns None → server rejects the request.
+- Resolution confirmed: use option (a) — blueprint stores credential_default: "ollama" under OPENAI_API_KEY; add "OPENAI_API_KEY" to OLLAMA_PROFILE.credential_key_names so find_provider_api_key finds the dummy credential.
+- No changes to openshell-server/src/inference.rs required.
+
+Ready for Phase 2 (OpenShell Rust implementation).
+
+EOF
+
