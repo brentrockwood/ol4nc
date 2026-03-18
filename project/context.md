@@ -85,3 +85,33 @@ Added "Security Scan — Accepted False Positives" section to project.md (human-
 
 EOF
 
+
+---
+date: 2026-03-18T20:27:09+0000
+hash: rp8kU7HKKc+tm/Vcn0s15/QgG5M26FYoIBMnLdxTsko=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: 66790bcd8c778d63ea16f60b80fc9f41b1b504ea
+---
+
+Human prompt: "Merged PR. Proceed with Phase 2."
+
+Phase 2 complete. Branch: phase-2-openShell-ollama. OpenShell fork branch: ollama-provider.
+
+Files changed in src/OpenShell:
+- crates/openshell-core/src/inference.rs: added OLLAMA_PROTOCOLS (chat, completions, model_discovery; NOT openai_responses) and OLLAMA_PROFILE (default_base_url http://localhost:11434/v1, credential_key_names &[], base_url_config_keys OLLAMA_BASE_URL/OPENAI_BASE_URL, auth Bearer); added "ollama" match arm in profile_for().
+- crates/openshell-server/src/inference.rs: updated error message to include "ollama" in supported types list; added 3 tests for resolve_provider_route with Ollama.
+- crates/openshell-providers/src/providers/ollama.rs (new): OllamaProvider; discover_with_context checks OLLAMA_BASE_URL then OLLAMA_HOST, stores result in config["OLLAMA_BASE_URL"], no credentials required.
+- crates/openshell-providers/src/providers/mod.rs: added pub mod ollama.
+- crates/openshell-providers/src/lib.rs: registered OllamaProvider in ProviderRegistry::new(); added "ollama" to normalize_provider_type(); added registry_includes_ollama test.
+
+Tests: 13 new tests across 3 crates, all passing. Only pre-existing failure remains (drop_privileges container issue).
+Clippy: no new errors (10 pre-existing upstream errors in openshell-core unchanged).
+cargo fmt: clean.
+
+Note: resolve_provider_route with empty credentials map correctly returns InvalidArgument (confirmed by test). The blueprint must always supply a dummy credential via credential_default so the fallback loop in find_provider_api_key can locate it.
+
+Ready for Phase 3 (NemoClaw TypeScript onboarding) after this PR.
+
+EOF
+
