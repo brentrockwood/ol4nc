@@ -14,8 +14,8 @@ Two separate forks are required:
 
 | Repo | Upstream | Purpose |
 |---|---|---|
-| `brentrockwood/OpenShell` | `NVIDIA/OpenShell` | Rust sandbox runtime — inference profile + provider |
-| `brentrockwood/NemoClaw` | `NVIDIA/NemoClaw` | TypeScript CLI plugin — onboarding + blueprint + policy |
+| `brentrockwood/OpenShell` | `NVIDIA/OpenShell` | Rust sandbox runtime - inference profile + provider |
+| `brentrockwood/NemoClaw` | `NVIDIA/NemoClaw` | TypeScript CLI plugin - onboarding + blueprint + policy |
 
 Both are Apache 2.0. Changes are submitted as separate PRs to each upstream.
 
@@ -35,9 +35,9 @@ Both are Apache 2.0. Changes are submitted as separate PRs to each upstream.
 | TS linter | `eslint` |
 | TS test runner | `vitest` |
 | Python test runner | `pytest` |
-| Auth strategy | Dummy credential `"ollama"` (matching existing vllm pattern) — no router changes required |
+| Auth strategy | Dummy credential `"ollama"` (matching existing vllm pattern) - no router changes required |
 | Remote Ollama | Prompted URL with localhost default; `OLLAMA_BASE_URL` env var for non-interactive use |
-| PR strategy | Upstream to NVIDIA — separate PRs for each repo |
+| PR strategy | Upstream to NVIDIA - separate PRs for each repo |
 
 ### Auth strategy rationale
 
@@ -76,7 +76,7 @@ Ollama's OpenAI-compatible endpoints as of current release:
 |---|---|
 | `crates/openshell-core/src/inference.rs` | Add `OLLAMA_PROTOCOLS` const + `OLLAMA_PROFILE`, match arm in `profile_for()` |
 | `crates/openshell-server/src/inference.rs` | Update `resolve_provider_route()` error message; verify `"ollama"` flows through correctly |
-| `crates/openshell-providers/src/providers/ollama.rs` | New — `OllamaProvider` plugin |
+| `crates/openshell-providers/src/providers/ollama.rs` | New - `OllamaProvider` plugin |
 | `crates/openshell-providers/src/providers/mod.rs` | Add `pub mod ollama;` |
 | `crates/openshell-providers/src/lib.rs` | Register `OllamaProvider`; add `"ollama"` to `normalize_provider_type()` |
 
@@ -86,7 +86,7 @@ Ollama's OpenAI-compatible endpoints as of current release:
 |---|---|
 | `nemoclaw/src/commands/onboard.ts` | Remove experimental gate; remote URL prompt; fix model list |
 | `nemoclaw-blueprint/blueprint.yaml` | Add `ollama` to `profiles`; add inference profile |
-| `nemoclaw-blueprint/policies/presets/ollama.yaml` | New — Ollama egress policy preset |
+| `nemoclaw-blueprint/policies/presets/ollama.yaml` | New - Ollama egress policy preset |
 | `nemoclaw-blueprint/orchestrator/runner.py` | No changes expected (already handles `credential_default`) |
 
 ---
@@ -128,11 +128,11 @@ Match arm: `"ollama" => Some(&OLLAMA_PROFILE)`
 "(supported: openai, anthropic, nvidia, ollama)"
 ```
 
-No other changes are required in this file — once `profile_for("ollama")` returns `Some`, the existing resolution logic handles the rest. Verify that `find_provider_api_key()` returns the dummy `"ollama"` credential correctly (it checks `profile.credential_key_names`, which is `&[]` for Ollama — confirm this doesn't cause an unexpected early return).
+No other changes are required in this file - once `profile_for("ollama")` returns `Some`, the existing resolution logic handles the rest. Verify that `find_provider_api_key()` returns the dummy `"ollama"` credential correctly (it checks `profile.credential_key_names`, which is `&[]` for Ollama - confirm this doesn't cause an unexpected early return).
 
 ### `OllamaProvider` in `openshell-providers`
 
-Unlike other providers, `discover_existing()` does not require credentials. It checks for `OLLAMA_HOST` or `OLLAMA_BASE_URL` in the environment and returns a config-only `DiscoveredProvider` if present, or returns `None` (no auto-detection of running Ollama — that is NemoClaw's job during onboarding).
+Unlike other providers, `discover_existing()` does not require credentials. It checks for `OLLAMA_HOST` or `OLLAMA_BASE_URL` in the environment and returns a config-only `DiscoveredProvider` if present, or returns `None` (no auto-detection of running Ollama - that is NemoClaw's job during onboarding).
 
 ### Blueprint `ollama` profile in `blueprint.yaml`
 
@@ -155,7 +155,7 @@ ollama:
 
 Complete each phase before moving to the next. Each phase is sized to complete within a single Claude Code session.
 
-### Phase 1 — Fork Setup & Baseline
+### Phase 1 - Fork Setup & Baseline
 
 Goal: both repos build clean with all tests passing before any changes.
 
@@ -177,7 +177,7 @@ Note: use `./src` as your working directory.
 
 ---
 
-### Phase 2 — OpenShell: Ollama Inference Profile & Provider (Rust)
+### Phase 2 - OpenShell: Ollama Inference Profile & Provider (Rust)
 
 Goal: OpenShell recognises `ollama` as a valid provider type with the correct inference profile, and the provider registry can discover Ollama configuration.
 
@@ -192,8 +192,8 @@ Goal: OpenShell recognises `ollama` as a valid provider type with the correct in
 - `OLLAMA_PROFILE.credential_key_names` is `&[]` (no credentials required). The `discover_with_spec` helper returns `None` when no credentials are found, which is not the right behaviour for Ollama. `OllamaProvider.discover_existing()` must be implemented manually: check `OLLAMA_BASE_URL` or `OLLAMA_HOST` env vars; if either is set, return a `DiscoveredProvider` with `config["OLLAMA_BASE_URL"]` populated; if neither is set, return `None`.
 - `normalize_provider_type()` in `lib.rs` must be extended: `"ollama" => Some("ollama")`
 - `ProviderRegistry::new()` must register `OllamaProvider`
-- In `openshell-server/src/inference.rs`: check whether `find_provider_api_key(provider, &[])` (empty credential key names) returns `None` and causes the server to reject the request. If so, the server needs to handle the no-credentials case for Ollama — either by allowing an empty key list to pass through, or by using the dummy `"ollama"` credential stored under `OPENAI_API_KEY` in the provider's credentials map. Verify the actual behavior in Phase 1 before writing code.
-- `OLLAMA_PROTOCOLS` must NOT include `openai_responses` — Ollama does not implement the OpenAI Responses API.
+- In `openshell-server/src/inference.rs`: check whether `find_provider_api_key(provider, &[])` (empty credential key names) returns `None` and causes the server to reject the request. If so, the server needs to handle the no-credentials case for Ollama - either by allowing an empty key list to pass through, or by using the dummy `"ollama"` credential stored under `OPENAI_API_KEY` in the provider's credentials map. Verify the actual behavior in Phase 1 before writing code.
+- `OLLAMA_PROTOCOLS` must NOT include `openai_responses` - Ollama does not implement the OpenAI Responses API.
 
 **Tests to add:**
 - `profile_for("ollama")` returns `Some` with correct `default_base_url`, `protocols`, `auth`
@@ -211,7 +211,7 @@ Goal: OpenShell recognises `ollama` as a valid provider type with the correct in
 
 ---
 
-### Phase 3 — NemoClaw: Onboarding Flow (TypeScript)
+### Phase 3 - NemoClaw: Onboarding Flow (TypeScript)
 
 Goal: `nemoclaw onboard --endpoint ollama` works correctly without the experimental flag, supports remote Ollama URLs, and shows actual Ollama models during selection.
 
@@ -223,7 +223,7 @@ Goal: `nemoclaw onboard --endpoint ollama` works correctly without the experimen
 1. **Remove experimental gate from Ollama:**
    - Add `"ollama"` to `SUPPORTED_ENDPOINT_TYPES`
    - In `promptEndpoint()`: move Ollama option out of the `isExperimentalEnabled()` block; present it unconditionally alongside `build` and `ncp`
-   - Update the Ollama option hint from `experimental — ...` to `local or remote — any Ollama endpoint`
+   - Update the Ollama option hint from `experimental - ...` to `local or remote - any Ollama endpoint`
 
 2. **Remote URL support:**
    - In the `"ollama"` case of the endpoint URL switch: replace `opts.endpointUrl ?? \`${HOST_GATEWAY_URL}:11434/v1\`` with:
@@ -248,7 +248,7 @@ Goal: `nemoclaw onboard --endpoint ollama` works correctly without the experimen
 
 ---
 
-### Phase 4 — NemoClaw: Blueprint & Policy (YAML + Python)
+### Phase 4 - NemoClaw: Blueprint & Policy (YAML + Python)
 
 Goal: `nemoclaw launch --profile ollama` applies correctly and the sandbox gets an egress policy allowing it to reach the Ollama endpoint.
 
@@ -299,7 +299,7 @@ Model after existing presets (e.g. `docker.yaml`). Allow GET/POST to the Ollama 
 
 **Orchestrator (`runner.py`) notes:**
 
-The existing `action_apply()` already handles `credential_default` and `dynamic_endpoint`. Verify the ollama profile flows through correctly with a dry run. If `dynamic_endpoint: true` and the endpoint is empty in the YAML, the orchestrator must read it from the `OLLAMA_BASE_URL` env var at apply time — confirm this is handled or add the check.
+The existing `action_apply()` already handles `credential_default` and `dynamic_endpoint`. Verify the ollama profile flows through correctly with a dry run. If `dynamic_endpoint: true` and the endpoint is empty in the YAML, the orchestrator must read it from the `OLLAMA_BASE_URL` env var at apply time - confirm this is handled or add the check.
 
 **Tests:**
 - `runner.py plan --profile ollama` with `OLLAMA_BASE_URL=http://ai1.lab:11434` and `OPENAI_API_KEY` unset produces a plan with `endpoint: "http://ai1.lab:11434/v1"` and `credential: "ollama"` (from default)
@@ -313,7 +313,7 @@ The existing `action_apply()` already handles `credential_default` and `dynamic_
 
 ---
 
-### Phase 5 — Integration Test & Documentation
+### Phase 5 - Integration Test & Documentation
 
 Goal: full end-to-end workflow from `nemoclaw onboard` through sandbox inference to Ollama. Both repos ready for PRs.
 
@@ -325,20 +325,20 @@ Goal: full end-to-end workflow from `nemoclaw onboard` through sandbox inference
 **Integration test sequence:**
 1. `nemoclaw onboard --endpoint ollama --ollama-url http://localhost:11434 --model llama3.1:8b`
 2. `nemoclaw launch` (or `openshell sandbox create --from openclaw`)
-3. `nemoclaw connect` — enter the sandbox
-4. From inside sandbox: `openclaw agent --local -m "say hello"` — verify inference response
+3. `nemoclaw connect` - enter the sandbox
+4. From inside sandbox: `openclaw agent --local -m "say hello"` - verify inference response
 5. Verify the request reaches Ollama (check Ollama logs or use a mock if not available)
-6. `nemoclaw status` — confirm inference route shows ollama provider
+6. `nemoclaw status` - confirm inference route shows ollama provider
 
 Document any issues found and fix them. If integration test environment is not available, document the manual test steps clearly in both READMEs.
 
 **Documentation changes:**
 
-`brentrockwood/OpenShell` README — add to the quickstart:
+`brentrockwood/OpenShell` README - add to the quickstart:
 - Note that `ollama` is a supported provider type
 - Example: creating a sandbox with Ollama inference
 
-`brentrockwood/NemoClaw` README — add section "Using a Local or Remote Ollama Instance":
+`brentrockwood/NemoClaw` README - add section "Using a Local or Remote Ollama Instance":
 - Prerequisites: Ollama installed, at least one model pulled
 - Onboarding command for localhost and remote
 - Note on `OLLAMA_BASE_URL` env var for scripted setup
@@ -366,7 +366,7 @@ NemoClaw PR:
 
 ## Error Handling Additions
 
-- `nemoclaw onboard --endpoint ollama` with no Ollama running: warn and continue (matches existing vllm pattern — service may not be running during onboarding)
+- `nemoclaw onboard --endpoint ollama` with no Ollama running: warn and continue (matches existing vllm pattern - service may not be running during onboarding)
 - `nemoclaw launch --profile ollama` with `OLLAMA_BASE_URL` not set: fail fast with a clear error message pointing to the onboarding command
 - Sandbox inference request to Ollama with no models loaded: surface Ollama's 404 response to the user unchanged
 
@@ -378,7 +378,7 @@ NemoClaw PR:
 
 2. **Base policy LAN egress**: Does the sandbox `openclaw-sandbox.yaml` base policy already allow arbitrary LAN egress (which would cover `ai1.lab:11434`), or is the Ollama policy addition required even for a local network endpoint? Check `nemoclaw-blueprint/policies/openclaw-sandbox.yaml`.
 
-3. **Policy addition profile scoping**: What is the correct syntax for scoping a policy addition to a specific blueprint profile? Verify against existing `nim_service` addition in `blueprint.yaml` — if profile scoping is not supported, the Ollama policy addition may apply to all profiles (acceptable but non-ideal).
+3. **Policy addition profile scoping**: What is the correct syntax for scoping a policy addition to a specific blueprint profile? Verify against existing `nim_service` addition in `blueprint.yaml` - if profile scoping is not supported, the Ollama policy addition may apply to all profiles (acceptable but non-ideal).
 
 4. **Cold start / validation timeout**: The router's `verify_backend_endpoint()` sends a probe request with an implicit timeout. Ollama can take 5–30+ seconds to load a model on cold start. This will cause the validation probe to fail if the model isn't already loaded. Decide: (a) skip validation for Ollama provider type (like the `isLocalEndpoint` path in NemoClaw onboarding), or (b) call `/api/tags` first to check server health without triggering a model load. This matters in both NemoClaw onboarding (`validate.ts`) and the OpenShell router's backend validation.
 
@@ -389,5 +389,5 @@ NemoClaw PR:
 These supplement the DOA defaults and are specific to this codebase:
 
 - **Rust**: no `unwrap()` in non-test code without a comment explaining why a panic is acceptable (existing crate convention)
-- **TypeScript**: no `any` types — use `unknown` and narrow explicitly
+- **TypeScript**: no `any` types - use `unknown` and narrow explicitly
 - **Python**: type-annotated function signatures; no `shell=True` in `subprocess` calls (existing `runner.py` convention)
