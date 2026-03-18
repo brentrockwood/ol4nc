@@ -236,3 +236,30 @@ Next: CodeRabbit review, then commit and send 'er for Phase 4.
 
 EOF
 
+
+---
+date: 2026-03-18T23:23:49+0000
+hash: mFLcQAsbsdM02Bg6UgACigtYFJcfQHBbeb76I782N3s=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: ff6de3a3da552c812f1541873e8cdade7a712bec
+---
+
+Human prompt: "Yep. That's the last thing before we do e2e testing."
+
+Phase 5 documentation complete. Branch: phase-5-docs (both NemoClaw and ol4nc).
+
+NemoClaw README.md changes:
+- Updated Inference section: changed "NVIDIA cloud provider" to "configured provider"; added Ollama row to inference table
+- Added "Using a Local or Remote Ollama Instance" section covering: prerequisites, local onboard, remote onboard, OLLAMA_BASE_URL non-interactive path, `openclaw nemoclaw launch --profile ollama`, and a full end-to-end verification sequence
+
+OpenShell README.md changes:
+- Providers section: added list of supported provider types (openai, anthropic, nvidia, ollama); added Ollama provider create + inference set example; noted egress policy requirement with link to NemoClaw
+- Supported Agents table: updated Ollama row from "community sandbox" to "Built-in provider (--type ollama)"
+
+Integration test steps documented in NemoClaw README as end-to-end verification sequence (live run pending environment with Ollama + OpenShell installed).
+
+Next: security scan, CodeRabbit, commit, send 'er for Phase 5. Then e2e testing.
+
+EOF
+
