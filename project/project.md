@@ -384,6 +384,20 @@ NemoClaw PR:
 
 ---
 
+## Security Scan — Accepted False Positives
+
+The following findings from `scripts/security_scan.sh` are accepted false positives in upstream code. Human-authorized to ignore. Do not replace or redact these.
+
+| File | Match | Reason |
+|---|---|---|
+| `src/OpenShell/crates/openshell-router/src/config.rs:255` | `api_key: "sk-super-secret-key-12345"` | Fake key in a unit test fixture; asserted on in the same test |
+| `src/NemoClaw/nemoclaw/src/commands/onboard.ts:275,278` | `requiresApiKey`, `apiKey =` | Variable name matches; no secret value present |
+| `src/NemoClaw/nemoclaw/dist/commands/onboard.js:230,232` | Same as above | Transpiled output of the above |
+
+Also: run trufflehog with `--no-update` to avoid a permissions error on the self-updater.
+
+---
+
 ## Project-Specific Coding Rules
 
 These supplement the DOA defaults and are specific to this codebase:
