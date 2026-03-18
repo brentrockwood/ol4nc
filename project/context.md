@@ -207,3 +207,32 @@ Next: Phase 4 -- NemoClaw blueprint + policy YAML (nemoclaw-blueprint/).
 
 EOF
 
+
+---
+date: 2026-03-18T21:45:39+0000
+hash: GCWwPZzIXSp7d0B9DbbTJs5hxagaO3Emvf0jhBHOHFI=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: 280348613c3a45d8250ca638a6af376f35841feb
+---
+
+Human prompt: (session resumed from context summary -- previous context ended while pyproject.toml edit was pending)
+
+Phase 4 NemoClaw Blueprint + Policy implementation complete. Branch: phase-3-nemoclaw-onboarding (ol4nc).
+
+Files changed (nemoclaw-blueprint/):
+- blueprint.yaml: added "ollama" to profiles list; added ollama inference profile (provider_type: "ollama", credential_default: "ollama", dynamic_endpoint: true); added ollama_service policy addition with ${OLLAMA_HOST} placeholder
+- policies/presets/ollama.yaml (new): standalone Ollama network policy preset, port 11434, GET/POST to /api/** and /v1/**
+- orchestrator/runner.py: added normalize_v1(), resolve_dynamic_endpoint(), resolve_ollama_host() helpers; updated action_plan() and action_apply() for dynamic endpoint resolution and OLLAMA_BASE_URL config key; added ${OLLAMA_HOST} substitution in plan output
+- tests/__init__.py (new): empty, marks tests/ as package
+- tests/test_runner.py (new): 23 pytest tests covering blueprint structure, preset YAML, helper functions, and action_plan() integration
+- pyproject.toml: added "tests/**" = ["S101"] to per-file-ignores (pytest assert suppression)
+- Makefile: added test target (uv run pytest tests/ -v)
+
+All 23 tests pass. ruff check + format: clean.
+Security scan: 4 pre-existing findings (loopback IPs in OpenShell/NemoClaw infra scripts); no new issues; trufflehog clean.
+
+Next: CodeRabbit review, then commit and send 'er for Phase 4.
+
+EOF
+
