@@ -145,3 +145,65 @@ Added 6 new accepted false positive entries to project.md (human-authorized). Ad
 
 EOF
 
+
+---
+date: 2026-03-18T21:14:02+0000
+hash: D0hUosMyxFmO5RN+V/ueeEInZyimiegQyUe7psmDk2M=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: 9919192c223ce96663cf71f47b4de4b25eeb4ccd
+---
+
+Human prompt: (session resumed from context summary)
+
+Phase 3 NemoClaw onboarding implementation complete. Branch: ollama-onboarding (NemoClaw fork).
+
+Changes to nemoclaw/src/commands/onboard.ts:
+- Added "ollama" to SUPPORTED_ENDPOINT_TYPES (removes experimental gating)
+- Added resolveProviderType() helper: returns "ollama" for ollama, "openai" for others
+- Added resolveBaseUrlConfigKey() helper: returns "OLLAMA_BASE_URL" for ollama, "OPENAI_BASE_URL" for others
+- Added normalizeV1() helper: trims trailing slashes and appends /v1 if not already present
+- Moved Ollama outside isExperimentalEnabled() block in promptEndpoint(); updated hint to "local or remote — [installed locally|any Ollama endpoint]"
+- Removed isExperimentalEnabled() gate from auto-detect (ollama.running now sufficient)
+- Ollama URL case: priority order opts.endpointUrl > OLLAMA_BASE_URL env var > prompt/default, then normalizeV1() applied
+- Model selection: Ollama branch shows all discovered models; free-text prompt fallback when empty or unreachable
+- Provider create/update: uses resolveProviderType() for --type and resolveBaseUrlConfigKey() for --config key
+
+New file nemoclaw/src/commands/onboard.test.ts:
+- 14 vitest tests covering non-interactive path, URL normalization, env var priority, provider type/config key correctness, model selection (all models + fallback), experimental gate removal, auto-detection without NEMOCLAW_EXPERIMENTAL
+- All 36 tests pass (14 new + 22 existing status.test.ts)
+- Test fixtures use ai.example.org and custom.example.org (IANA-reserved)
+
+Security scan: no secrets, no internal hostnames, no real credentials in changed files.
+Pre-existing lint issue: *.test.ts files excluded from tsconfig so eslint projectService errors on them. Same condition exists in upstream status.test.ts.
+
+Next: CodeRabbit review, then commit. Phase 4 (blueprint/policy YAML) follows.
+
+EOF
+
+
+---
+date: 2026-03-18T21:28:42+0000
+hash: AOctn8LEBNT7Ghfujr2CB2P46Pf9JiLmP+LPOpKIV7o=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: ccd7c24d1ace19f4d822e7b23fe8ba7a3b5526c7
+---
+
+Human prompt: "send 'er"
+
+Completed Phase 3 send 'er sequence for NemoClaw. Branch: phase-3-nemoclaw-onboarding (ol4nc).
+
+Security scan: grep-based found pre-documented false positives only (apiKey variable names, sk-super-secret-key-12345 test fixture, localhost IPs); trufflehog verified clean.
+CodeRabbit: no findings.
+Tests: 36/36 passing.
+Lint: 3 pre-existing upstream errors in fetch.ts and logs.ts (not introduced by us); noted in PR body.
+Dist: rebuilt and committed before push.
+
+Pushed ollama-onboarding branch to brentrockwood/NemoClaw.
+PR opened: https://github.com/brentrockwood/NemoClaw/pull/1
+
+Next: Phase 4 -- NemoClaw blueprint + policy YAML (nemoclaw-blueprint/).
+
+EOF
+
