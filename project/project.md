@@ -393,8 +393,14 @@ The following findings from `scripts/security_scan.sh` are accepted false positi
 | `src/OpenShell/crates/openshell-router/src/config.rs:255` | `api_key: "sk-super-secret-key-12345"` | Fake key in a unit test fixture; asserted on in the same test |
 | `src/NemoClaw/nemoclaw/src/commands/onboard.ts:275,278` | `requiresApiKey`, `apiKey =` | Variable name matches; no secret value present |
 | `src/NemoClaw/nemoclaw/dist/commands/onboard.js:230,232` | Same as above | Transpiled output of the above |
+| `src/OpenShell/crates/openshell-cli/src/edge_tunnel.rs:82` | `edge_token: edge_token.to_string()` | Struct field assignment from parameter; no secret value |
+| `src/OpenShell/crates/openshell-server/tests/auth_endpoint_integration.rs:224` | `"eyJhbGciOiJSUzI1NiJ9.test-payload"` | Fake JWT in a test; payload is literally "test-payload" |
+| `src/OpenShell/crates/openshell-bootstrap/src/lib.rs:264` | `let registry_token = options.registry_token` | Variable name match; no secret value |
+| `src/NemoClaw/bin/nemoclaw.js:112` | `process.env.GITHUB_TOKEN` | Reads from env var; not a hardcoded secret |
+| `src/NemoClaw/scripts/telegram-bridge.js:22` | `process.env.TELEGRAM_BOT_TOKEN` | Reads from env var; not a hardcoded secret |
 
 Also: run trufflehog with `--no-update` to avoid a permissions error on the self-updater.
+Run trufflehog with `--exclude-paths secrets.env` (or equivalent) to skip the gitignored secrets file; finding a verified token there is expected by design.
 
 ---
 

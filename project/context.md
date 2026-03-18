@@ -130,3 +130,18 @@ Replaced all occurrences of ai1.lab in test code with ollama.example (.example i
 
 EOF
 
+
+---
+date: 2026-03-18T20:46:35+0000
+hash: JiKxB95EJknwIs9kDhyTBPdz3CfOxc5AW4UExms8mEI=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: 69c38f0dbaef1e7e67e7497966ee3f796a0792fd
+---
+
+Human prompt: "You can use --exclude-paths with trufflehog to avoid secrets.env. We have verified it's .gitignored. I authorize the additions to project.md."
+
+Added 6 new accepted false positive entries to project.md (human-authorized). Added trufflehog --exclude-paths note. Fixed cargo fmt line wrapping in ollama.rs test (committed to OpenShell ollama-provider branch). Branch: phase-2-openShell-ollama.
+
+EOF
+
