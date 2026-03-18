@@ -1,140 +1,92 @@
-# ol4nc
+# ol4nc — Ollama Support for NemoClaw + OpenShell
 
-[One or two sentences describing what this project does and why it exists.]
+Adds first-class Ollama provider support to the NVIDIA NemoClaw + OpenShell stack. The goal is a clean, production-quality implementation suitable for upstream PRs to both repositories.
 
-## Features
+## What This Does
 
-- [Feature one]
-- [Feature two]
-- [Feature three]
-
-## Future Enhancements
-
-- [Planned enhancement]
+- **OpenShell** (`brentrockwood/OpenShell`): adds an `ollama` inference provider type with the correct protocol profile and provider registry entry
+- **NemoClaw** (`brentrockwood/NemoClaw`): removes the experimental gate on Ollama onboarding, adds remote URL support, and wires up the blueprint + egress policy
 
 ## Requirements
 
-- [Runtime and version, e.g. Python 3.12+, Node 20+]
-- [Any external services or credentials required]
+- Rust (stable, via `rustup`)
+- Node.js 20+ (via `nvm`)
+- `cargo`, `cargo clippy`, `cargo fmt`
+- `npm`, `npx` (eslint, prettier, vitest available as project dev deps)
+- `gh` (GitHub CLI, authenticated)
+- Ollama available at `OLLAMA_BASE_URL` (default: `http://ai1.lab:11434`)
 
 ## Setup
 
-### 1. Clone the Repository
+### 1. Clone this repo and enter the devcontainer
+
+The devcontainer includes Rust and Node. On first start, nvm and `OLLAMA_BASE_URL` are configured in `~/.zshrc`.
+
+### 2. Clone the forks
 
 ```bash
-git clone https://github.com/[username]/[project].git
-cd [project]
+gh repo clone brentrockwood/OpenShell src/OpenShell
+gh repo clone brentrockwood/NemoClaw src/NemoClaw
 ```
 
-### 2. Create Environment
+### 3. Verify baselines
 
+**OpenShell:**
 ```bash
-# Python example
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+cd src/OpenShell
+cargo build
+cargo test --lib --jobs 2
+cargo clippy -- -D warnings
+cargo fmt --check
+```
 
-# Node example
+**NemoClaw:**
+```bash
+cd src/NemoClaw/nemoclaw
 npm install
+npm test
+npx eslint .
+npx prettier --check .
 ```
-
-### 3. Configure Secrets
-
-```bash
-cp secrets.env.example secrets.env
-# Edit secrets.env and fill in your values
-```
-
-See `secrets.env.example` for all available configuration options with descriptions.
-
-### 4. First Run
-
-```bash
-# Example
-python main.py run --dry-run
-```
-
-## Usage
-
-### Basic Usage
-
-```bash
-# Example commands
-python main.py run
-python main.py run --limit 50
-python main.py stats
-```
-
-### Dry Run Mode
-
-Test without making changes:
-
-```bash
-python main.py run --dry-run
-# or set DRY_RUN=true in secrets.env
-```
-
-### Configuration
-
-All configuration is via environment variables in `secrets.env`. See `secrets.env.example` for comprehensive documentation.
-
-## Development
-
-### Run All Checks
-
-```bash
-./scripts/run_checks.sh
-```
-
-This runs security scanning, formatting, linting, type checking, and tests in sequence.
-
-### Individual Checks
-
-```bash
-pytest                          # tests
-black src/ tests/               # formatting
-ruff check src/ tests/          # linting
-mypy src/                       # type checking
-./scripts/security_scan.sh      # secrets scan
-```
-
-### Automated Runs
-
-For unattended/production operation, see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Project Structure
 
 ```
-[project]/
-├── src/                    # Application source
-├── tests/                  # Test files
-├── scripts/
-│   ├── run_checks.sh       # Run all quality checks
-│   └── security_scan.sh    # Secrets and credential scanning
-├── docs/
-│   └── DEPLOYMENT.md       # Production deployment guide
-├── project/                # Project planning and work log (not user-facing)
+ol4nc/
+├── src/
+│   ├── OpenShell/          # brentrockwood/OpenShell fork (Rust)
+│   └── NemoClaw/           # brentrockwood/NemoClaw fork (TypeScript + YAML)
+├── project/
 │   ├── doa.md              # Development Operating Agreement
 │   ├── project.md          # Implementation plan (write-locked)
 │   ├── context.md          # Session work log
 │   └── scripts/            # Context management utilities
-├── .env.example            # Non-secret config defaults
-├── secrets.env.example     # Secret config template (copy to secrets.env)
-└── secrets.env             # Your secrets — never commit this
+└── secrets.env.example     # Secret config template
 ```
 
-## Security
+## Environment Variables
 
-- **Never commit** `secrets.env` or credential files — they are gitignored by default
-- Run `./scripts/security_scan.sh` before every push (also run by `./scripts/run_checks.sh`)
-- See `secrets.env.example` for what belongs in secrets vs. `.env`
+| Variable | Default | Purpose |
+|---|---|---|
+| `OLLAMA_BASE_URL` | `http://ai1.lab:11434` | Ollama endpoint for onboarding and tests |
 
-## Troubleshooting
+## Upstream Observations
 
-### [Common issue title]
+Issues noted in the upstream NVIDIA codebases during development. Not introduced by this project. Flagged here for reference and inclusion in PR descriptions.
 
-[Description and fix.]
+### NemoClaw
 
-### [Another common issue]
+| File | Issue | Severity | Notes |
+|---|---|---|---|
+| `package.json` (root) | `openclaw@2026.3.11` → `@buape/carbon` → `@hono/node-server <1.19.10`: authorization bypass for static paths via encoded slashes ([GHSA-wc8c-qw6v-h7f6](https://github.com/advisories/GHSA-wc8c-qw6v-h7f6)) | High (rolled up as Critical) | Fix: bump `openclaw` to `2026.3.13`. Low practical risk — NemoClaw does not serve static files via `@hono/node-server` directly. |
+| `package.json` (root) | `@aws-sdk/xml-builder@3.894.0–3.972.11` → `fast-xml-parser`: numeric entity expansion bypass, incomplete fix for CVE-2026-26278 ([GHSA-8gc5-j5rx-235r](https://github.com/advisories/GHSA-8gc5-j5rx-235r)) | High | Fix: `npm audit fix` (no `--force` needed). |
+| `src/blueprint/fetch.ts` | `resolveLatestVersion` and `downloadAndCache` declared `async` but contain no `await` (`@typescript-eslint/require-await`) | Lint error | Both are unimplemented stubs with `// Future:` comments. Remove `async` or add a lint-disable comment once implemented. |
+| `src/commands/logs.ts:54` | Arrow function shorthand returning `void` (`@typescript-eslint/no-confusing-void-expression`) | Lint error | Change `() => resolve()` to `() => { resolve(); }`. |
 
-[Description and fix.]
+### OpenShell
+
+| File | Issue | Severity | Notes |
+|---|---|---|---|
+| `crates/openshell-core/src/` | 7x `clippy::doc_markdown`: `OpenShell` and `OpenShell` components should be backtick-quoted in doc comments | Lint error | Pre-existing in `lib.rs`, `config.rs`, `error.rs`. |
+| `crates/openshell-core/src/` | `clippy::collapsible_if`, `clippy::option_if_let_else`, `clippy::let_else` (3 instances) | Lint error | Minor style issues in upstream code. |
+| `crates/openshell-sandbox/src/` | `unsafe` block warnings in `netns.rs` and `seccomp.rs`; `private_interfaces` warning in `proxy.rs` | Build warning | Pre-existing. Intentional `unsafe` for Linux syscalls. |

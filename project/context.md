@@ -13,3 +13,75 @@ Project created via doa script. Stack: rust. GitHub: github.com/brentrockwood/ol
 
 EOF
 
+
+---
+date: 2026-03-18T20:01:04+0000
+hash: Exddd8d2ovjJRnAaGpEfOtzPfr4iHXs48jeEmIK1ErE=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: ccb7ec56d84d9c6c369420f7c9a647647d5af9b0
+---
+
+Human prompt: "yes" (approving cargo build after confirming we are working off brentrockwood forks, not NVIDIA upstream).
+
+Phase 1 baseline complete. Branch: initial-scaffold.
+
+Environment setup:
+- Node v22.22.1 available via nvm (already in .zshrc)
+- Added OLLAMA_BASE_URL="http://ai1.lab:11434" to ~/.zshrc
+- gh authenticated as brentrockwood; both repos cloned into ./src/
+- Both remotes verified: origin → brentrockwood forks (push target), upstream → NVIDIA (read-only)
+
+OpenShell (Rust) baseline:
+- cargo build: PASS (4 pre-existing warnings in upstream code: 2x unsafe block, 1x private_interfaces, 1x unused_variables)
+- cargo test --lib --jobs 2: 293 PASS, 1 pre-existing FAIL (drop_privileges_succeeds_for_current_user — container lacks required Linux capabilities; environment issue, not code issue). Full binary cargo test OOM-kills the linker; --lib is the practical workaround for this container.
+- cargo clippy -- -D warnings: 10 pre-existing errors in openshell-core (7x doc_markdown "OpenShell" should be backtick-quoted, 1x collapsible_if, 1x option_if_let_else, 1x let_else). All upstream, none introduced by us.
+- cargo fmt --check: CLEAN
+
+NemoClaw (TypeScript) baseline:
+- npm install (nemoclaw): PASS, 0 vulnerabilities
+- npm install (nemoclaw-blueprint/root): PASS, 5 pre-existing vulnerabilities in upstream deps (4 high, 1 critical)
+- npm test (nemoclaw): 22 PASS
+- npx eslint .: 4 pre-existing errors (2x require-await in fetch.ts, 1x no-confusing-void-expression in logs.ts, 1x tsconfig project service issue in status.test.ts)
+- npx prettier --check .: 45 files with pre-existing style issues (upstream code not formatted)
+
+Open Question #1 resolved (find_provider_api_key with empty credential_key_names):
+- The function iterates preferred_key_names first, then falls through to ALL credentials in provider.credentials.
+- With credential_key_names: &[] AND an empty credentials map, it returns None → server rejects the request.
+- Resolution confirmed: use option (a) — blueprint stores credential_default: "ollama" under OPENAI_API_KEY; add "OPENAI_API_KEY" to OLLAMA_PROFILE.credential_key_names so find_provider_api_key finds the dummy credential.
+- No changes to openshell-server/src/inference.rs required.
+
+Ready for Phase 2 (OpenShell Rust implementation).
+
+EOF
+
+
+---
+date: 2026-03-18T20:06:12+0000
+hash: fmXCDIy8NwltEgKI76l+po0EDOCh4FPRe5u9FdWpzHc=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: a99aabc1678bd8fff3d00ae3b0fb7efd5d35ad86
+---
+
+Human prompt: "OK perfect. I'm thinking a section at the bottom of the README where we can keep a running list of upstream observations. Does that sound like a good place to keep it?"
+
+Updated README.md: replaced template placeholders with actual project content and added "Upstream Observations" section at the bottom. Section contains two tables (NemoClaw and OpenShell) listing all pre-existing issues found during Phase 1 baseline. Branch: initial-scaffold.
+
+EOF
+
+
+---
+date: 2026-03-18T20:14:42+0000
+hash: Hjsd9oe1i8B7EN5UbEoI2a0IX48+XtuvlSEgJf8vsTI=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: 5bb62dd197f44ac7e950693e5d89f96fef8df062
+---
+
+Human prompt: "No we will learn to live with them. You can make notes and keep them in project.md that I've given you permission to ignore these particular warnings, no more. I am giving you permission to edit project.md for this one purpose. Also, you can always run trufflehog with the --no-update flag to avoid the permissions issue."
+
+Added "Security Scan — Accepted False Positives" section to project.md (human-authorized one-time edit). Three false positive findings from upstream code accepted and documented. Branch: initial-scaffold.
+
+EOF
+
