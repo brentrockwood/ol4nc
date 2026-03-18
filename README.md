@@ -14,7 +14,7 @@ Adds first-class Ollama provider support to the NVIDIA NemoClaw + OpenShell stac
 - `cargo`, `cargo clippy`, `cargo fmt`
 - `npm`, `npx` (eslint, prettier, vitest available as project dev deps)
 - `gh` (GitHub CLI, authenticated)
-- Ollama available at `OLLAMA_BASE_URL` (default: `http://ai1.lab:11434`)
+- Ollama available at `OLLAMA_BASE_URL` (default: `http://localhost:11434`)
 
 ## Setup
 
@@ -68,7 +68,7 @@ ol4nc/
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `OLLAMA_BASE_URL` | `http://ai1.lab:11434` | Ollama endpoint for onboarding and tests |
+| `OLLAMA_BASE_URL` | `http://localhost:11434` | Ollama endpoint for onboarding and tests |
 
 ## Upstream Observations
 

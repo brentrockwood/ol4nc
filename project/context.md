@@ -85,3 +85,63 @@ Added "Security Scan — Accepted False Positives" section to project.md (human-
 
 EOF
 
+
+---
+date: 2026-03-18T20:27:09+0000
+hash: rp8kU7HKKc+tm/Vcn0s15/QgG5M26FYoIBMnLdxTsko=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: 66790bcd8c778d63ea16f60b80fc9f41b1b504ea
+---
+
+Human prompt: "Merged PR. Proceed with Phase 2."
+
+Phase 2 complete. Branch: phase-2-openShell-ollama. OpenShell fork branch: ollama-provider.
+
+Files changed in src/OpenShell:
+- crates/openshell-core/src/inference.rs: added OLLAMA_PROTOCOLS (chat, completions, model_discovery; NOT openai_responses) and OLLAMA_PROFILE (default_base_url http://localhost:11434/v1, credential_key_names &[], base_url_config_keys OLLAMA_BASE_URL/OPENAI_BASE_URL, auth Bearer); added "ollama" match arm in profile_for().
+- crates/openshell-server/src/inference.rs: updated error message to include "ollama" in supported types list; added 3 tests for resolve_provider_route with Ollama.
+- crates/openshell-providers/src/providers/ollama.rs (new): OllamaProvider; discover_with_context checks OLLAMA_BASE_URL then OLLAMA_HOST, stores result in config["OLLAMA_BASE_URL"], no credentials required.
+- crates/openshell-providers/src/providers/mod.rs: added pub mod ollama.
+- crates/openshell-providers/src/lib.rs: registered OllamaProvider in ProviderRegistry::new(); added "ollama" to normalize_provider_type(); added registry_includes_ollama test.
+
+Tests: 13 new tests across 3 crates, all passing. Only pre-existing failure remains (drop_privileges container issue).
+Clippy: no new errors (10 pre-existing upstream errors in openshell-core unchanged).
+cargo fmt: clean.
+
+Note: resolve_provider_route with empty credentials map correctly returns InvalidArgument (confirmed by test). The blueprint must always supply a dummy credential via credential_default so the fallback loop in find_provider_api_key can locate it.
+
+Ready for Phase 3 (NemoClaw TypeScript onboarding) after this PR.
+
+EOF
+
+
+---
+date: 2026-03-18T20:33:09+0000
+hash: ucVc28NIokdeHknj3We4uFFgyB9+fD8b4D3jI6eQkLY=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: 72906e2f4aef853bfddf1b7a8161187c40069ded
+---
+
+Human prompt: "you've used my real internal hostname (ai1.lab) in a test. We should avoid that if we can. Assume all of this is going to be open sourced."
+
+Replaced all occurrences of ai1.lab in test code with ollama.example (.example is IANA-reserved). Updated README.md default OLLAMA_BASE_URL from ai1.lab:11434 to localhost:11434. context.md entries and project.md planning notes left as-is (append-only / human-authored). Branch: phase-2-openShell-ollama.
+
+EOF
+
+
+---
+date: 2026-03-18T20:46:35+0000
+hash: JiKxB95EJknwIs9kDhyTBPdz3CfOxc5AW4UExms8mEI=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: 69c38f0dbaef1e7e67e7497966ee3f796a0792fd
+---
+
+Human prompt: "You can use --exclude-paths with trufflehog to avoid secrets.env. We have verified it's .gitignored. I authorize the additions to project.md."
+
+Added 6 new accepted false positive entries to project.md (human-authorized). Added trufflehog --exclude-paths note. Fixed cargo fmt line wrapping in ollama.rs test (committed to OpenShell ollama-provider branch). Branch: phase-2-openShell-ollama.
+
+EOF
+
