@@ -498,3 +498,65 @@ Phase 5 complete. Both repos ready for upstream PRs.
 
 EOF
 
+
+---
+date: 2026-03-19T13:28:40+0000
+hash: 3zf9G0AJOUXJHjT6Twfzml6CPPrNp+PIxIqWKk0ZCyw=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: fab801521c989b6c78d41056eb7921faf7d67370
+---
+
+Human prompt: "OK. Your context is almost full. I'm going to merge those PR's and clear it after you save this last context message. When you restart we're going to get this thing ready to publish and make a PR to Nvidia."
+
+Session ending. Context cleared after this entry. Branch: phase-5-docs (ol4nc), upstream-pr/ollama-provider (OpenShell), phase-5-docs (NemoClaw).
+
+SESSION SUMMARY:
+- Rewrote src/OpenShell/Makefile with clean/build/deploy E2E workflow
+- Fixed three deploy bugs discovered during live testing:
+  1. Port 5000 hardcoded -> REGISTRY_PORT variable (user needed 5001)
+  2. DOCKER_IMAGE tag missing locally -> bootstrap couldn't docker save for containerd import
+  3. start-gateway conflicted with nemoclaw onboard preflight -> removed from deploy chain, env vars passed to onboard instead
+- E2E test PASSED: openclaw agent --agent main --local -m "ping" returned Ollama/mistral:latest response
+
+FINAL CONFIRMED WORKFLOW:
+  make clean
+  make build
+  make REGISTRY_PORT=<port> deploy   (REGISTRY_PORT needed if 5000 is taken)
+  nemoclaw my-assistant connect
+  openclaw agent --agent main --local -m "ping"
+
+OPEN PRs (being merged by user):
+- https://github.com/brentrockwood/OpenShell/pull/3 (upstream-pr/ollama-provider -> main)
+- https://github.com/brentrockwood/ol4nc/pull/7 (phase-5-docs -> main)
+- NemoClaw phase-5-docs PR was opened in a prior session
+
+NEXT SESSION GOALS:
+- Prepare both brentrockwood forks for upstream PRs to NVIDIA
+- OpenShell PR: feat(providers): add Ollama inference provider (target: NVIDIA/OpenShell main or dev branch)
+- NemoClaw PR: feat(onboard): promote Ollama to first-class provider (target: NVIDIA/NemoClaw main or dev branch)
+- Pre-PR checklist: cargo fmt, cargo clippy, cargo test, eslint, prettier, vitest
+- Verify CI passes on both forks before opening upstream PRs
+- Check NVIDIA contribution guidelines for both repos (CONTRIBUTING.md, DCO/CLA requirements)
+- CRITICAL: PRs must target brentrockwood forks' upstream branches, NOT NVIDIA main directly until reviewed
+
+KEY TECHNICAL FACTS FOR NEXT SESSION:
+OpenShell changes (upstream-pr/ollama-provider branch -> now merging to brentrockwood/OpenShell main):
+- crates/openshell-core/src/inference.rs: OLLAMA_PROFILE + OLLAMA_PROTOCOLS (no openai_responses)
+- crates/openshell-server/src/inference.rs: updated error message
+- crates/openshell-providers/src/providers/ollama.rs: new OllamaProvider
+- crates/openshell-providers/src/providers/mod.rs: pub mod ollama
+- crates/openshell-providers/src/lib.rs: normalize_provider_type + ProviderRegistry registration
+- Makefile: E2E developer tooling
+
+NemoClaw changes (phase-5-docs branch -> now merging to brentrockwood/NemoClaw main):
+- nemoclaw/src/commands/onboard.ts: remove experimental gate, remote URL support, model selection
+- bin/lib/onboard.js: same changes + inference set error surfacing
+- nemoclaw-blueprint/blueprint.yaml: ollama profile added
+- nemoclaw-blueprint/policies/presets/ollama.yaml: new egress policy preset
+
+Auth strategy: dummy credential "ollama" stored as OPENAI_API_KEY=ollama (matches vllm pattern)
+Provider type: dedicated "ollama" not "openai" -- Ollama doesn't support openai_responses
+
+EOF
+
