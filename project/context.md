@@ -404,3 +404,36 @@ If deploy fails at start-gateway due to OPENSHELL_PUSH_IMAGES not working as exp
 
 EOF
 
+
+---
+date: 2026-03-19T12:01:32+0000
+hash: PnQywuPeNhJT7F7RxDykKWncHmgLMuwUhqlkUnLmtiE=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: b470e99216cb2c3637513f9d4806784413ca4705
+---
+
+Human prompt: "send 'er"
+
+Send 'er gate complete. Branch: phase-5-docs (ol4nc), upstream-pr/ollama-provider (OpenShell).
+
+SECURITY SCAN: Exit 1 (expected). All findings are pre-approved false positives per project.md or upstream code reading env vars. No secrets in our changes (Makefile + context.md).
+
+SIMPLIFY: Two fixes applied to OpenShell Makefile before pushing:
+1. Added clarifying comment explaining REGISTRY_IMAGE vs DOCKER_IMAGE are same registry from two network viewpoints
+2. Extended wait-healthy timeout from 30s (15 iterations) to 60s (30 iterations) for realistic gateway startup
+
+PUSHED:
+- brentrockwood/OpenShell upstream-pr/ollama-provider: 097d63d -> 8f22df3 (2 commits)
+- brentrockwood/ol4nc phase-5-docs: 4e0e00e -> b470e99 (1 commit)
+
+PRs OPENED:
+- https://github.com/brentrockwood/OpenShell/pull/3 (feat(providers): add Ollama inference provider + E2E developer Makefile)
+- https://github.com/brentrockwood/ol4nc/pull/7 (Phase 5: E2E documentation, integration testing, and developer tooling)
+
+NemoClaw phase-5-docs was already pushed in previous sessions; its PR was previously opened.
+
+NEXT: User runs make clean/build/deploy from ~/src/testNemoclaw/OpenShell to complete E2E test.
+
+EOF
+
