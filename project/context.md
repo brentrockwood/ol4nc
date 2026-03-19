@@ -263,3 +263,38 @@ Next: security scan, CodeRabbit, commit, send 'er for Phase 5. Then e2e testing.
 
 EOF
 
+
+---
+date: 2026-03-19T11:16:05+0000
+hash: tQlIUgfo8SATyHR8wUIdEXRTB7ZQ+Kp16YL9Ckf/bck=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: 9a9936c86cf26b13db486375b2e2343e212e25e7
+---
+
+Human prompt: "So you want me to do that inside your container?"
+
+E2E testing session for Phase 5. Branch: phase-5-docs (ol4nc + NemoClaw), upstream-pr/ollama-provider (OpenShell).
+
+Root cause identified: openshell-server inside the Docker gateway container is from the pre-built GHCR image (ghcr.io/nvidia/openshell/cluster), which predates the Ollama inference support added in upstream-pr/ollama-provider. openshell inference set --provider ollama-local fails at the server because profile_for("ollama") doesn't exist in the running binary. The onboard.js was hiding this with 2>/dev/null || true — the success checkmark was always printed regardless of outcome.
+
+User environment: macOS M2 Pro. OpenShell CLI built from source (upstream-pr/ollama-provider). Gateway runs as a k3s cluster in Docker, pulled from GHCR, not rebuilt from local source.
+
+Changes this session:
+
+src/NemoClaw/bin/lib/onboard.js:
+- setupInference() ollama path: replaced run(... || true, {ignoreError}) with runCapture() for openshell inference set, checks output for "Error", shows warning with actionable message instead of false-positive checkmark when it fails.
+
+src/OpenShell/Makefile (new):
+- build-gateway: wraps tasks/scripts/docker-build-image.sh gateway
+- deploy: builds gateway image, tags for local registry (127.0.0.1:5000), pushes, evicts from containerd cache, does kubectl rollout restart/status
+- install-cli: cargo build + install to ~/.local/bin
+- rebuild: install-cli + deploy
+- Cluster name derived from basename of CWD (same logic as mise scripts).
+
+Active blocker: gateway Docker image needs rebuild with Ollama inference support. User must run make deploy from their local OpenShell directory to hot-deploy the updated server into the running cluster. Once done, re-run nemoclaw onboard and verify openshell inference get shows ollama-local configured.
+
+Next: user pulls OpenShell (upstream-pr/ollama-provider) and NemoClaw (phase-5-docs) changes, runs make deploy, re-runs onboard, verifies E2E with openclaw agent --agent main --local -m "ping".
+
+EOF
+
