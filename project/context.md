@@ -437,3 +437,28 @@ NEXT: User runs make clean/build/deploy from ~/src/testNemoclaw/OpenShell to com
 
 EOF
 
+
+---
+date: 2026-03-19T12:51:16+0000
+hash: O06nD8E8ued9dwz3KcedLOmSDfF9ypoYxQley+L/P1s=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: f0fd8ce8bb70c960cc509d6202a616f11403cfd9
+---
+
+Human prompt: "Are we hardcoding port 5000 anywhere? I can't use that port on the mac."
+
+Fixed deploy bug exposed by port change. Branch: upstream-pr/ollama-provider (OpenShell).
+
+USER: Ran make REGISTRY_PORT=5001 deploy. Port override worked correctly but failed at "Deploying components" with: "failed to read image export stream - Docker responded with status code 404: reference does not exist"
+
+ROOT CAUSE: OPENSHELL_PUSH_IMAGES triggers openshell-bootstrap to docker save the image by name from the LOCAL Docker daemon and stream it into cluster containerd (lib.rs:454-483). We passed DOCKER_IMAGE (host.docker.internal:5001/openshell/gateway:dev) as OPENSHELL_PUSH_IMAGES, but only REGISTRY_IMAGE (127.0.0.1:5001/...) was tagged locally. Docker couldn't find host.docker.internal:5001/... to export.
+
+FIX: Added `docker tag $(GATEWAY_IMAGE) $(DOCKER_IMAGE)` to push-image target. This creates a local alias the bootstrap can docker save. No registry push needed for this path -- bootstrap bypasses the registry entirely, streaming directly into containerd. Registry push (to REGISTRY_IMAGE) is kept for hot-swap.
+
+Committed and pushed to OpenShell: f0fd8ce
+
+NEXT: User should re-run make REGISTRY_PORT=5001 deploy (after git pull).
+
+EOF
+
