@@ -359,3 +359,48 @@ COMMITS THIS SESSION (all pushed):
 
 EOF
 
+
+---
+date: 2026-03-19T11:48:00+0000
+hash: QdsCLON7BXOg9csTpdIzE72gjBy10zYskn8e/Z/rcwk=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: 4e0e00efe333eaaaf47cff3870ce1bcb989d3cc9
+---
+
+Human prompt: "I have deleted the container. We are starting from scratch. I want Makefile(s) that clean all build artifacts (make clean), build everything we need (make build), and run the onboard successfully (make deploy). We will continue with that loop until we have a working end to end test."
+
+Rewrote src/OpenShell/Makefile with three primary targets for the E2E loop. Branch: phase-5-docs (ol4nc), upstream-pr/ollama-provider (OpenShell).
+
+CHANGES:
+src/OpenShell/Makefile - full rewrite. New targets:
+- make clean: destroy gateway cluster, stop local registry container, docker rmi gateway images, cargo clean
+- make build: install-cli (cargo build + install to INSTALL_DIR) + build-gateway (docker-build-image.sh gateway)
+- make deploy: ensure-registry + push-image + start-gateway + wait-healthy + onboard (full fresh-start cycle)
+- make hot-swap: push updated image into already-running cluster (for iteration without full restart)
+- make onboard: run nemoclaw onboard only (standalone target)
+
+KEY DESIGN DECISION -- fresh start without GHCR pull:
+Uses OPENSHELL_PUSH_IMAGES env var when calling `openshell gateway start`. This tells the cluster entrypoint to set IMAGE_PULL_POLICY=IfNotPresent and configure k3s HelmChart to use the locally-pushed image ref. k3s never tries to pull from GHCR.
+
+Registry setup:
+- Local registry: 127.0.0.1:5000 on the host (started by ensure-registry target as `openshell-local-registry` container)
+- k3s inside the cluster container pulls from host.docker.internal:5000 (via OPENSHELL_REGISTRY_HOST + OPENSHELL_REGISTRY_INSECURE=true)
+- REGISTRY_DOCKER_HOST defaults to host.docker.internal (macOS Docker Desktop); override to host bridge IP on Linux
+
+Configurable vars (all overridable via env or make flags):
+- GATEWAY_NAME=nemoclaw
+- OLLAMA_URL=http://ai1.lab:11434
+- OLLAMA_MODEL=mistral:latest
+- NEMOCLAW=nemoclaw
+- REGISTRY_DOCKER_HOST=host.docker.internal
+
+NEXT STEPS:
+User should: git pull in ~/src/testNemoclaw/OpenShell, then run:
+  make clean   (no-op if already clean)
+  make build   (cargo build + docker-build-image.sh gateway -- takes several minutes)
+  make deploy  (start registry, push, gateway start, onboard)
+If deploy fails at start-gateway due to OPENSHELL_PUSH_IMAGES not working as expected, fall back to: make start-gateway (without push mode) then make hot-swap then make onboard.
+
+EOF
+
