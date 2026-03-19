@@ -298,3 +298,64 @@ Next: user pulls OpenShell (upstream-pr/ollama-provider) and NemoClaw (phase-5-d
 
 EOF
 
+
+---
+date: 2026-03-19T11:32:11+0000
+hash: ad9KKrV3p+GNjCv5znhTLrK2yGjZfBtqGgfTLP/zv5A=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: 9970368f8c02ed4b45287def6de191d9067e7119
+---
+
+Human prompt: "OK, before we do anything, update your context right now, and after every interaction from now on, per the DOA. Make sure it's good because I'm going to clear your context after this and we'll start fresh. Include that you want to build Makefile(s) that include all the necessary commands to build/deploy/clean sufficiently to complete this E2E test."
+
+E2E testing is in progress but blocked. Branch: phase-5-docs (ol4nc + NemoClaw), upstream-pr/ollama-provider (OpenShell).
+
+CURRENT STATE:
+- nemoclaw onboard ran successfully: sandbox my-assistant created, provider ollama-local registered, policies applied (pypi, npm, ollama, telegram)
+- openshell inference set FAILED silently (now fixed to show warning) -- the server in the running Docker container is from the pre-built GHCR image which predates Ollama inference support
+- The correct gateway image HAS been built locally (make deploy ran tasks/scripts/docker-build-image.sh gateway successfully, all layers cached)
+- make deploy FAILED at the push step because the container name was wrong (expected openshell-cluster-openshell, actual is openshell-cluster-nemoclaw)
+- Fixed: Makefile now auto-detects running cluster container via docker ps
+
+USER ENVIRONMENT:
+- macOS M2 Pro, Docker Desktop
+- ~/src/testNemoclaw/OpenShell (upstream-pr/ollama-provider branch)
+- ~/src/testNemoclaw/NemoClaw (phase-5-docs branch)
+- openshell CLI built from source at upstream-pr/ollama-provider, installed to ~/.local/bin/openshell
+- Gateway container: openshell-cluster-nemoclaw (started when onboard runs from NemoClaw directory)
+- Ollama server: http://ai1.lab:11434
+
+IMMEDIATE NEXT STEP:
+Run `make deploy` from ~/src/testNemoclaw/OpenShell (after git pull to get auto-detect fix). This will hot-swap the openshell-server binary in the running cluster without destroying the sandbox. Then run:
+  openshell inference set --no-verify --provider ollama-local --model mistral:latest
+  openshell inference get   # should show ollama-local configured
+Then run the E2E test:
+  openclaw agent --agent main --local -m "ping"   # should return Ollama inference response
+
+MAKEFILE WORK NEEDED:
+The current Makefile in src/OpenShell covers gateway image build and hot-deploy. But we need to make the full E2E workflow self-contained. Planned additions:
+- clean: destroy gateway container, remove local images
+- onboard: runs nemoclaw onboard with the correct flags for this test environment (endpoint, model, url)
+- e2e: full cycle -- clean + deploy + onboard + verify inference + run agent test
+- inference-fix: just runs openshell inference set for ollama-local (for re-runs after deploy)
+Consider whether this belongs in src/OpenShell/Makefile, src/NemoClaw/Makefile (already has Python test target), or a new top-level Makefile in the ol4nc test repo (~/src/testNemoclaw or similar).
+
+KEY TECHNICAL FACTS:
+- openshell-server runs in k3s inside openshell-cluster-nemoclaw Docker container
+- GHCR image (ghcr.io/nvidia/openshell/cluster) does NOT have ollama inference support
+- Local build (tasks/scripts/docker-build-image.sh gateway) produces openshell/gateway:dev WITH ollama support
+- Push path: tag as 127.0.0.1:5000/openshell/gateway:dev → docker push → crictl rmi (evict cache) → kubectl rollout restart
+- openshell inference set requires provider to have a credential; onboard.js sets OPENAI_API_KEY=ollama as dummy credential
+- OLLAMA_BASE_URL is stored in provider config; resolved at inference time from config key
+- ollama policy preset uses host: localhost, substituted at apply time with actual Ollama host (ai1.lab)
+- nemoclaw onboard --endpoint ollama --ollama-url http://ai1.lab:11434 --model mistral:latest --non-interactive
+
+COMMITS THIS SESSION (all pushed):
+- NemoClaw phase-5-docs: fix(onboard): surface inference set errors for ollama provider
+- OpenShell upstream-pr/ollama-provider: chore(dev): add Makefile for local gateway build and hot-deploy
+- OpenShell upstream-pr/ollama-provider: fix(dev): auto-detect cluster container name in Makefile
+- ol4nc phase-5-docs: chore(context): E2E testing session -- inference set silent failure fixed, gateway Makefile added
+
+EOF
+
