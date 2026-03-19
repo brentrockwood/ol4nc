@@ -462,3 +462,39 @@ NEXT: User should re-run make REGISTRY_PORT=5001 deploy (after git pull).
 
 EOF
 
+
+---
+date: 2026-03-19T13:25:18+0000
+hash: azIwFXxJFqpj5NN9i4uNPMHYnwd38vXiksnK636BUJE=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: d48d17b3ead1b86c4ea21b4d23f25ac141cb33fb
+---
+
+Human prompt: "Yay! It fired up the model! It's running on CPU so it's slow to get started with all the context. But it seems to be working. Congratulations on what appears to be the first successful E2E test."
+
+E2E TEST PASSED. Branch: phase-5-docs (ol4nc), upstream-pr/ollama-provider (OpenShell), phase-5-docs (NemoClaw).
+
+FULL STACK VERIFIED:
+1. make REGISTRY_PORT=5001 deploy -- gateway started with locally-built image (ollama inference support)
+2. nemoclaw onboard -- sandbox my-assistant created, provider ollama-local registered, policies applied
+3. nemoclaw my-assistant connect -- entered sandbox
+4. openclaw agent --agent main --local -m "ping" -- inference request routed through ollama-local to mistral:latest running on Ollama at http://ai1.lab:11434
+5. Model responded -- E2E pipeline confirmed working
+
+NOTES:
+- Model running on CPU (slow startup due to context loading) -- expected for non-GPU host
+- NemoClaw plugin registered with build.nvidia.com endpoint (default plugin config) -- separate from inference routing which correctly used ollama-local
+- Two containers running: openshell-cluster-nemoclaw (k3s + our gateway build) + openshell-local-registry (local Docker registry on 5001:5000)
+
+FINAL DEPLOY WORKFLOW (confirmed working):
+  make clean                    -- destroy gateway, registry, images, cargo artifacts
+  make build                    -- cargo build openshell CLI + docker build gateway image
+  make REGISTRY_PORT=5001 deploy -- push image, start gateway via nemoclaw onboard with local image
+  nemoclaw my-assistant connect
+  openclaw agent --agent main --local -m "ping"
+
+Phase 5 complete. Both repos ready for upstream PRs.
+
+EOF
+
