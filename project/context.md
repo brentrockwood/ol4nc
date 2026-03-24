@@ -773,3 +773,62 @@ NEXT: Set up crontab entry. Wait for vouch. When granted, open both PRs.
 
 EOF
 
+
+---
+date: 2026-03-23T21:38:21-0400
+hash: 7iEEuD/nsubW2Ym5dk0pyURiso121Lh25kHm6r1CzdA=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: d786a42c67a958da6f0fcd40f49cfcfa09daab70
+---
+
+upstream-sync: OpenShell rebased on upstream/main. 21 new upstream commits. Trivial conflicts resolved: crates/openshell-providers/src/lib.rs (test assertion adjacency x2), README.md (Ollama docs paragraph + GPU Experimental label x2), crates/openshell-providers/src/providers/ollama.rs (test URL), crates/openshell-server/src/inference.rs (test URL). Two duplicate commits skipped (already incorporated). Pushed to origin/main. NemoClaw rebase BLOCKED: NVIDIA deleted nemoclaw/src/commands/onboard.ts (commit 20d0c95) which we modified for remote Ollama URL support. 68 new upstream commits in NemoClaw. Rebase aborted, human input required. Branch: phase-5-docs
+
+EOF
+
+
+---
+date: 2026-03-23T21:51:08-0400
+hash: GWP5KlmTeBPh075VBX1iiVh/MLU6kEY3pU35BF3Nfi0=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: d786a42c67a958da6f0fcd40f49cfcfa09daab70
+---
+
+H: "Write everything to context, per the DOA, and commit it. The cron job has been scheduled."
+
+Full session summary: upstream sync automation, NemoClaw manual rebase. Branch: phase-5-docs (ol4nc).
+
+UPSTREAM SYNC — FIRST RUN (manual):
+The automation ran and correctly handled OpenShell (21 new upstream commits, 5 trivial conflicts resolved) but blocked on NemoClaw. Root cause: NVIDIA commit 20d0c95 ("fix: remove openclaw nemoclaw CLI commands, keep provider and slash command") deleted nemoclaw/src/commands/onboard.ts — the exact file we modified in Phase 3. Automation correctly classified this as a serious conflict and aborted.
+
+Manual rebase of NemoClaw (68 upstream commits) required 11 conflict resolutions across 7 files. All were resolved without human direction:
+
+1. nemoclaw/src/commands/onboard.ts — accepted upstream's deletion. NVIDIA removed the entire OpenClaw plugin CLI (onboard, launch, connect, status, logs, eject, migrate). Our work lives in bin/lib/, not the plugin. Safe to drop.
+2. nemoclaw/dist/commands/onboard.{js,js.map,d.ts.map} — same, accept deletion of compiled artifacts.
+3. nemoclaw-blueprint/Makefile — upstream added pyright check; we added test target. Kept both.
+4. nemoclaw-blueprint/pyproject.toml — upstream's **/test_*.py glob and pyright config; our tests/** glob was narrower. Took upstream's.
+5. nemoclaw-blueprint/uv.lock — took upstream's version entirely.
+6. test/policies.test.js — upstream migrated from assert to expect (vitest); we added ollama to count/names. Merged: vitest style + our data.
+7. README.md — upstream updated wording ("configured provider", "NVIDIA cloud"); we added Ollama table row. Merged both.
+8. bin/lib/onboard.js (×5) — preserved all our functional changes: opts.endpoint priority, resolveOllamaBaseUrl(), --type ollama provider creation, opts pass-through to setupNim/setupInference, provider pass-through to setupPolicies.
+9. bin/lib/policies.js — upstream added RFC1123 sandbox name validation; we added vars parameter. Kept both.
+10. test/onboard-selection.test.js — upstream migrated to vitest expect; we changed assertions to "Inference options"/"Ollama". Merged: vitest + our assertions.
+11. test/onboard.test.js — upstream modified; our old merge commit had deleted it. Kept upstream's version.
+
+WHY THE SCRIPT COULDN'T DO IT:
+The automation's binary trivial/serious heuristic was correct to stop — a modify/delete on a file we owned looks serious without the broader architectural context. Resolving it required knowing that our actual value-add had already migrated to bin/lib/, reading NVIDIA's commit message, and then making a series of semantic judgments (which version of a function was architecturally better, which assertions reflected the current behavior, etc.). The script was designed for routine incremental rebases, not structural refactors.
+
+CRON JOB:
+Scheduled: 0 13 * * * /Users/br/src/ol4nc/scripts/upstream-sync (9am EDT daily). Both repos confirmed with correct remotes (upstream → NVIDIA, origin → brentrockwood).
+
+CURRENT STATE:
+- OpenShell: main rebased on upstream/main, pushed. 21 new upstream commits absorbed, 5 trivial conflicts resolved by automation.
+- NemoClaw: main rebased on upstream/main (68 commits), pushed. All our Ollama changes intact: remote URL support, blueprint/policy, runner.py dynamic endpoint, pytest suite.
+- Both forks: main only, clean, current.
+- OpenShell vouch request still pending on NVIDIA/OpenShell discussions. PRs not yet opened.
+
+NEXT: Wait for vouch. Daily cron keeps both forks current. When vouch granted, open both PRs.
+
+EOF
+
