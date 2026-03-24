@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# upstream-sync — daily cron script to rebase OpenShell and NemoClaw on NVIDIA upstream
+# Invokes Claude Code in non-interactive mode to handle rebase + conflict resolution.
+#
+# Cron setup (9am EDT = 13:00 UTC):
+#   0 13 * * * /Users/br/src/ol4nc/scripts/upstream-sync
+#
+# Requires:
+#   - claude CLI in PATH
+#   - TELEGRAM_BOT_TOKEN and TELEGRAM_BOT_CHATID in secrets.env (or already in environment)
+#   - git remotes: origin (brentrockwood fork) and upstream (NVIDIA) configured in both repos
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+PROMPT_FILE="$PROJECT_ROOT/project/upstream-sync-prompt.md"
+LOG_DIR="$PROJECT_ROOT/logs"
+LOG_FILE="$LOG_DIR/upstream-sync.log"
+
+mkdir -p "$LOG_DIR"
+
+# Load Telegram credentials if not already in environment
+if [ -f "$PROJECT_ROOT/secrets.env" ]; then
+    # shellcheck source=/dev/null
+    source "$PROJECT_ROOT/secrets.env"
+fi
+
+cd "$PROJECT_ROOT"
+
+echo "=== upstream-sync $(date -u +"%Y-%m-%dT%H:%M:%SZ") ===" | tee -a "$LOG_FILE"
+
+claude --print \
+    --allowedTools "Bash,Read,Write,Edit,Glob,Grep" \
+    --add-dir "$PROJECT_ROOT/src/OpenShell" \
+    --add-dir "$PROJECT_ROOT/src/NemoClaw" \
+    < "$PROMPT_FILE" \
+    2>&1 | tee -a "$LOG_FILE"
+
+echo "=== done $(date -u +"%Y-%m-%dT%H:%M:%SZ") ===" | tee -a "$LOG_FILE"
