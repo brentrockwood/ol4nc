@@ -852,3 +852,16 @@ Also updated the comment noting full path is required for cron.
 
 EOF
 
+
+---
+date: 2026-03-24T14:40:47-0400
+hash: +GyTRd97OGisfsJX9c9jRF0ssMwF8INk80z/jPYK/Lk=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: e154875ea0c7fa048b78bbdaec5ec99fa5b793f5
+---
+
+upstream-sync: OpenShell rebased on upstream/main. 2 new upstream commits. No conflicts. NemoClaw rebase BLOCKED — serious conflict in README.md: upstream b79b7e8 (docs: add local Ollama inference setup section) and our commit 54a1378 (docs: add Ollama inference provider documentation) both modified the same Inference section. Rebase aborted, NemoClaw is clean. Human required to resolve NemoClaw README.md conflict. Branch: phase-5-docs
+
+EOF
+
