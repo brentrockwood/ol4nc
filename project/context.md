@@ -832,3 +832,23 @@ NEXT: Wait for vouch. Daily cron keeps both forks current. When vouch granted, o
 
 EOF
 
+
+---
+date: 2026-03-24T14:38:37-0400
+hash: bcIP50FdimE0kvTsoIK0p8bw5aLWuiZ7fcc169OfbTI=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: 947ea77a95d4d2c6a811a30db759feb72b4f84d2
+---
+
+H: "I didn't receive a message today."
+
+Fixed upstream-sync cron failure: claude not found. Branch: phase-5-docs (ol4nc).
+
+Cron ran at 2026-03-24T17:00:01Z. Failed immediately: `claude: command not found`.
+Cron runs with a minimal PATH that doesn't include ~/.local/bin.
+Fix: replaced `claude` with full path `/Users/br/.local/bin/claude` in scripts/upstream-sync.
+Also updated the comment noting full path is required for cron.
+
+EOF
+

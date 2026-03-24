@@ -6,7 +6,7 @@
 #   0 13 * * * /Users/br/src/ol4nc/scripts/upstream-sync
 #
 # Requires:
-#   - claude CLI in PATH
+#   - claude CLI at /Users/br/.local/bin/claude (full path used — cron has minimal PATH)
 #   - TELEGRAM_BOT_TOKEN and TELEGRAM_BOT_CHATID in secrets.env (or already in environment)
 #   - git remotes: origin (brentrockwood fork) and upstream (NVIDIA) configured in both repos
 
@@ -30,7 +30,7 @@ cd "$PROJECT_ROOT"
 
 echo "=== upstream-sync $(date -u +"%Y-%m-%dT%H:%M:%SZ") ===" | tee -a "$LOG_FILE"
 
-claude --print \
+/Users/br/.local/bin/claude --print \
     --allowedTools "Bash,Read,Write,Edit,Glob,Grep" \
     --add-dir "$PROJECT_ROOT/src/OpenShell" \
     --add-dir "$PROJECT_ROOT/src/NemoClaw" \
