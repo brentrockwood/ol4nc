@@ -931,3 +931,20 @@ Branch: phase-5-docs (ol4nc wrapper repo — NemoClaw changes are in src/NemoCla
 
 EOF
 
+
+---
+date: 2026-03-30T08:37:58-0400
+hash: LRUoveSCo3JXP9K6/LQc/+OWATLno1zefP7oRG8JbsI=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: d8dd39d06a587575e53018e81393f98a7ed66154
+---
+
+Human prompt: "Can you go ahead and just finish up now so tomorrow's sync will have a clean state?"
+
+Pushed NemoClaw to brentrockwood/NemoClaw origin/main (force-with-lease). All pre-push hooks passed: pre-commit checks, shellcheck, gitleaks, TypeScript type checks, vitest plugin and unit tests (426 tests). The debug --quick timeout fix was the final blocker — now resolved.
+
+NemoClaw is fully current: rebased on NVIDIA upstream/main (6 upstream commits from today's sync + prior rebase work), with our Ollama remote URL changes intact. Tomorrow's upstream sync should proceed cleanly for both OpenShell and NemoClaw. Branch: phase-5-docs (ol4nc wrapper)
+
+EOF
+
