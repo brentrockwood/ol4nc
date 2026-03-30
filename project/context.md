@@ -865,3 +865,69 @@ upstream-sync: OpenShell rebased on upstream/main. 2 new upstream commits. No co
 
 EOF
 
+
+---
+date: 2026-03-27T21:31:36-0400
+hash: BiEqe8hwKXCB8xAT/ZiTpMLKSdvkzAA0XPLSnG3j/r8=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: 778c99f5bdd0337ba9b2f6593f9af716507f261a
+---
+
+upstream-sync: OpenShell rebased on upstream/main — 10 new upstream commits, no conflicts. NemoClaw rebased on upstream/main — 55 new upstream commits, 9 conflicts resolved (Python→TypeScript migration, Ollama support ported, ollama.yaml binaries: fix, test answer fix). Branch: main
+
+EOF
+
+
+---
+date: 2026-03-30T08:26:18-0400
+hash: 0gG8GBmhYcoBJOF/XdR3w5aUR/VWFHVdT/glEGjka3Y=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: 778c99f5bdd0337ba9b2f6593f9af716507f261a
+---
+
+upstream-sync: OpenShell rebased on upstream/main. 1 new upstream commit. No conflicts. Branch: main
+
+EOF
+
+
+---
+date: 2026-03-30T08:26:23-0400
+hash: z9tCeodVfXzLJW+N3q5CiD+ZklgQ0+sykvIoLZq+G/Q=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: 778c99f5bdd0337ba9b2f6593f9af716507f261a
+---
+
+upstream-sync: NemoClaw rebase clean (6 upstream commits), push BLOCKED by pre-push hook failure. Upstream commit #1083 added root-level vitest to pre-push hooks; test 'debug --quick exits 0 and produces diagnostic output' times out at 5000ms. Not caused by our changes. Human required to investigate upstream test failure before push.
+
+EOF
+
+
+---
+date: 2026-03-30T08:35:00-0400
+hash: aCuwDojfCg4b51o1F77DcmLZPbBr3Xx2oO7nYg/WRy8=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: 778c99f5bdd0337ba9b2f6593f9af716507f261a
+---
+
+Human prompt: "Yeah, please. If it's just a timeout maybe we can do something non-harmful about it."
+
+Context: Investigating NemoClaw pre-push hook failure blocking upstream sync. The `vitest-root` pre-push hook runs `vitest run --project cli` which includes `debug --quick exits 0 and produces diagnostic output`. This test was timing out at 5000ms (vitest default).
+
+Root cause: `scripts/debug.sh --quick` was unconditionally running `log show --last 5m` (macOS system log) in the "Kernel Messages" section. This command takes ~3s on its own, pushing the total `debug --quick` runtime to ~4.2s — barely under the 5s vitest default, and reliably over it on slower machines or under log pressure.
+
+Fix applied in src/NemoClaw:
+1. `scripts/debug.sh`: Moved the entire "Kernel Messages" section (log show on macOS, dmesg on Linux) under `if [ "$QUICK" = false ]`. Kernel messages are clearly not "minimal" diagnostics. Comment updated to explain why.
+2. `test/cli.test.js`: Added `{ timeout: 30000 }` to the `debug --quick` test as a safety net for any remaining slow commands on slow machines.
+
+Result: `debug --quick` now runs in ~2.5s. All 426 tests pass (`npx vitest run --project cli`).
+
+This fix is not caused by our changes — it's a pre-existing upstream issue introduced with commit `ci(hooks): add root-level vitest to pre-push hooks (#1083)`.
+
+Branch: phase-5-docs (ol4nc wrapper repo — NemoClaw changes are in src/NemoClaw which has its own git history)
+
+EOF
+
