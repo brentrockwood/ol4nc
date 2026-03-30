@@ -20,10 +20,13 @@ LOG_FILE="$LOG_DIR/upstream-sync.log"
 
 mkdir -p "$LOG_DIR"
 
-# Load Telegram credentials if not already in environment
+# Load secrets and export them so child processes (claude, scripts/notify) can see them.
+# set -a auto-exports every variable assignment; set +a restores normal behaviour.
 if [ -f "$PROJECT_ROOT/secrets.env" ]; then
+    set -a
     # shellcheck source=/dev/null
     source "$PROJECT_ROOT/secrets.env"
+    set +a
 fi
 
 cd "$PROJECT_ROOT"

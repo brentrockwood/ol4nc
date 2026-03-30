@@ -948,3 +948,32 @@ NemoClaw is fully current: rebased on NVIDIA upstream/main (6 upstream commits f
 
 EOF
 
+
+---
+date: 2026-03-30T09:07:59-0400
+hash: zck/8mHwScpSe/6AAbO7o7PcXupNNjZZliZT6XOuJKA=
+agent: Claude Code
+model: claude-sonnet-4-6
+startCommit: 524810991bee0aa4f5819d041e5169e086259f1c
+---
+
+Human prompt: "The cron sync hasn't been working. I suspect it's something to do with not being logged in. Can you take a look?"
+
+Root cause found (two issues):
+
+1. Claude Code authenticates via macOS Keychain (OAuth). The cron environment cannot unlock the Keychain, so claude --print returns "Not logged in · Please run /login". This explains the March 25-29 failures. The Keychain was apparently accessible on March 24 (user was active at the machine) but not in subsequent automated runs.
+
+2. secrets.env was sourced without `set -a`, so variables (TELEGRAM_BOT_TOKEN, and any future ANTHROPIC_API_KEY) were shell-local only — not exported to child processes (claude subprocess, scripts/notify). This means Telegram notifications from within the claude prompt also would not have worked.
+
+Fix applied to scripts/upstream-sync:
+- Wrapped `source secrets.env` with `set -a` / `set +a` so all loaded vars are auto-exported to all child processes.
+
+Action required from human:
+- Add `ANTHROPIC_API_KEY=sk-ant-...` to secrets.env (template is in secrets.env.example).
+- ANTHROPIC_API_KEY in the environment makes Claude Code use the API key directly, bypassing OAuth entirely — no Keychain needed.
+- Once added, the cron sync will authenticate via API key and run reliably regardless of Keychain state.
+
+Branch: phase-5-docs
+
+EOF
+
