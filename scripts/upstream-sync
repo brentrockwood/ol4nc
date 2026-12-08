@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# upstream-sync — daily cron script to rebase OpenShell and NemoClaw on NVIDIA upstream
+# Invokes Claude Code in non-interactive mode to handle rebase + conflict resolution.
+#
+# Cron setup (9am EDT = 13:00 UTC):
+#   0 13 * * * /Users/br/src/ol4nc/scripts/upstream-sync
+#
+# Requires:
+#   - claude CLI at /Users/br/.local/bin/claude (full path used — cron has minimal PATH)
+#   - TELEGRAM_BOT_TOKEN and TELEGRAM_BOT_CHATID in secrets.env (or already in environment)
+#   - git remotes: origin (brentrockwood fork) and upstream (NVIDIA) configured in both repos
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+PROMPT_FILE="$PROJECT_ROOT/project/upstream-sync-prompt.md"
+LOG_DIR="$PROJECT_ROOT/logs"
+LOG_FILE="$LOG_DIR/upstream-sync.log"
+
+mkdir -p "$LOG_DIR"
+
+# Load secrets and export them so child processes (claude, scripts/notify) can see them.
+# set -a auto-exports every variable assignment; set +a restores normal behaviour.
+if [ -f "$PROJECT_ROOT/secrets.env" ]; then
+    set -a
+    # shellcheck source=/dev/null
+    source "$PROJECT_ROOT/secrets.env"
+    set +a
+fi
+
+cd "$PROJECT_ROOT"
+
+echo "=== upstream-sync $(date -u +"%Y-%m-%dT%H:%M:%SZ") ===" | tee -a "$LOG_FILE"
+
+/Users/br/.local/bin/claude --print \
+    --allowedTools "Bash,Read,Write,Edit,Glob,Grep" \
+    --add-dir "$PROJECT_ROOT/src/OpenShell" \
+    --add-dir "$PROJECT_ROOT/src/NemoClaw" \
+    < "$PROMPT_FILE" \
+    2>&1 | tee -a "$LOG_FILE"
+
+echo "=== done $(date -u +"%Y-%m-%dT%H:%M:%SZ") ===" | tee -a "$LOG_FILE"
